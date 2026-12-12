@@ -1,0 +1,612 @@
+:root {
+  color-scheme: dark;
+  font-family: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  background: #101827;
+  color: #e8f4ed;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  min-width: 320px;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font: inherit;
+}
+
+button:focus-visible {
+  outline: 2px solid #afffd3;
+  outline-offset: 4px;
+}
+
+.game-shell {
+  --mint: #86edbd;
+  --soft: #a4b9b9;
+  --line: rgba(159, 211, 199, 0.18);
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: #101827;
+}
+
+.game-canvas,
+.screen-grain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.game-canvas {
+  display: block;
+  touch-action: none;
+}
+
+.screen-grain {
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.13;
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 3px,
+    rgba(205, 248, 231, 0.1) 4px
+  );
+  mask-image: linear-gradient(transparent, black 18%, black 84%, transparent);
+}
+
+.game-header,
+.game-footer,
+.arena-caption,
+.play-hint {
+  position: absolute;
+  z-index: 2;
+  font-family: 'DM Mono', ui-monospace, monospace;
+}
+
+.game-header {
+  top: max(24px, env(safe-area-inset-top));
+  left: max(30px, env(safe-area-inset-left));
+  right: max(30px, env(safe-area-inset-right));
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 5px;
+}
+
+.brand-mark {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid rgba(134, 237, 189, 0.68);
+  color: var(--mint);
+  font: 500 14px 'DM Mono', ui-monospace, monospace;
+  transform: rotate(45deg);
+}
+
+.brand-mark > span {
+  display: block;
+  transform: rotate(-45deg);
+}
+
+.brand-name {
+  color: #f0f3e9;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.brand-name span {
+  color: var(--mint);
+}
+
+.hud {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  pointer-events: auto;
+}
+
+.hud-stat {
+  display: flex;
+  min-width: 86px;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 13px;
+  border: 1px solid var(--line);
+  background: rgba(15, 25, 38, 0.72);
+  backdrop-filter: blur(10px);
+}
+
+.hud-label,
+.result-card span,
+.best-score span {
+  color: var(--soft);
+  font-size: 9px;
+  letter-spacing: 0.17em;
+}
+
+.hud-stat strong {
+  color: #f0f3e9;
+  font: 500 17px 'DM Mono', ui-monospace, monospace;
+  letter-spacing: 0.06em;
+}
+
+.hud-lives strong {
+  color: var(--mint);
+  letter-spacing: 0.12em;
+}
+
+.lost-lives {
+  color: rgba(216, 229, 222, 0.2);
+}
+
+.pause-button {
+  display: grid;
+  width: 43px;
+  min-height: 100%;
+  place-items: center;
+  border: 1px solid var(--line);
+  background: rgba(15, 25, 38, 0.72);
+  color: var(--mint);
+  cursor: pointer;
+  font-size: 19px;
+  pointer-events: auto;
+}
+
+.arena-caption {
+  top: 104px;
+  left: max(30px, env(safe-area-inset-left));
+  right: max(30px, env(safe-area-inset-right));
+  display: flex;
+  justify-content: space-between;
+  color: rgba(176, 205, 198, 0.57);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+}
+
+.play-hint {
+  bottom: max(62px, calc(env(safe-area-inset-bottom) + 52px));
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: rgba(189, 212, 203, 0.72);
+  font-size: 10px;
+  letter-spacing: 0.11em;
+  pointer-events: none;
+}
+
+.play-hint kbd {
+  margin-left: 5px;
+  padding: 4px 6px;
+  border: 1px solid rgba(161, 206, 192, 0.3);
+  border-radius: 2px;
+  color: #e1eee6;
+  font: inherit;
+}
+
+.play-hint i {
+  display: inline-block;
+  width: 20px;
+}
+
+.touch-hint {
+  display: none;
+}
+
+.dialog {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: 50%;
+  width: min(440px, calc(100vw - 40px));
+  padding: 34px 38px 27px;
+  border: 1px solid rgba(154, 207, 193, 0.3);
+  background:
+    linear-gradient(135deg, rgba(33, 54, 63, 0.97), rgba(17, 29, 42, 0.97) 68%),
+    #172532;
+  box-shadow: 0 24px 100px rgba(2, 8, 15, 0.48), inset 0 0 50px rgba(80, 148, 135, 0.05);
+  transform: translate(-50%, -50%);
+  animation: panel-in 300ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.dialog::before,
+.dialog::after {
+  position: absolute;
+  width: 28px;
+  height: 2px;
+  background: var(--mint);
+  content: '';
+}
+
+.dialog::before {
+  top: -1px;
+  left: 22px;
+}
+
+.dialog::after {
+  right: 22px;
+  bottom: -1px;
+}
+
+.dialog-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #b4cbc5;
+  font: 10px 'DM Mono', ui-monospace, monospace;
+  letter-spacing: 0.17em;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--mint);
+  box-shadow: 0 0 10px rgba(134, 237, 189, 0.8);
+}
+
+.dialog h1 {
+  margin: 19px 0 11px -3px;
+  color: #f3f4ea;
+  font-size: clamp(46px, 12vw, 68px);
+  font-weight: 700;
+  letter-spacing: -0.085em;
+  line-height: 0.81;
+}
+
+.dialog h1 span {
+  color: var(--mint);
+}
+
+.dialog-copy {
+  margin: 22px 0 23px;
+  color: #b7c8c3;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.controls-card,
+.result-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid rgba(148, 193, 184, 0.18);
+  background: rgba(9, 18, 29, 0.35);
+}
+
+.controls-card > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 66px;
+  padding: 10px;
+}
+
+.controls-card > div:nth-child(2) {
+  border-left: 1px solid rgba(148, 193, 184, 0.18);
+}
+
+.control-icon {
+  color: var(--mint);
+  font: 21px 'DM Mono', ui-monospace, monospace;
+}
+
+.controls-card p {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+}
+
+.controls-card b {
+  color: #e5eee7;
+  font: 10px 'DM Mono', ui-monospace, monospace;
+  letter-spacing: 0.12em;
+}
+
+.controls-card small {
+  color: #94aaa7;
+  font-size: 9px;
+  line-height: 1.35;
+}
+
+.controls-card .best-score {
+  min-height: 46px;
+  grid-column: 1 / -1;
+  justify-content: space-between;
+  border-top: 1px solid rgba(148, 193, 184, 0.18);
+}
+
+.best-score strong {
+  color: var(--mint);
+  font: 13px 'DM Mono', ui-monospace, monospace;
+}
+
+.result-card {
+  margin-bottom: 20px;
+}
+
+.result-card > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+}
+
+.result-card > div + div {
+  border-left: 1px solid rgba(148, 193, 184, 0.18);
+}
+
+.result-card strong {
+  color: var(--mint);
+  font: 17px 'DM Mono', ui-monospace, monospace;
+}
+
+.dialog-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 17px;
+}
+
+.primary-button {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 17px;
+  border: 1px solid var(--mint);
+  background: var(--mint);
+  color: #10251f;
+  cursor: pointer;
+  font: 500 12px 'DM Mono', ui-monospace, monospace;
+  letter-spacing: 0.12em;
+  transition: background 140ms ease, color 140ms ease, transform 140ms ease;
+}
+
+.primary-button:hover {
+  background: transparent;
+  color: var(--mint);
+  transform: translateY(-1px);
+}
+
+.primary-button span {
+  font-size: 20px;
+}
+
+.text-button {
+  min-height: 42px;
+  border: 1px solid rgba(148, 193, 184, 0.2);
+  background: transparent;
+  color: #c5d5ce;
+  cursor: pointer;
+  font: 10px 'DM Mono', ui-monospace, monospace;
+  letter-spacing: 0.13em;
+}
+
+.text-button:hover {
+  border-color: var(--mint);
+  color: var(--mint);
+}
+
+.dialog-footnote {
+  margin-top: 18px;
+  color: rgba(158, 183, 177, 0.5);
+  font: 8px 'DM Mono', ui-monospace, monospace;
+  letter-spacing: 0.2em;
+  text-align: center;
+}
+
+.dialog.over h1 span {
+  color: #ff9a79;
+}
+
+.dialog.over .status-dot {
+  background: #ff9a79;
+  box-shadow: 0 0 10px rgba(255, 154, 121, 0.75);
+}
+
+.dialog.over .primary-button {
+  border-color: #ffac87;
+  background: #ffac87;
+}
+
+.dialog.over .primary-button:hover {
+  background: transparent;
+  color: #ffac87;
+}
+
+.game-footer {
+  right: max(30px, env(safe-area-inset-right));
+  bottom: max(22px, env(safe-area-inset-bottom));
+  left: max(30px, env(safe-area-inset-left));
+  display: flex;
+  justify-content: space-between;
+  color: rgba(169, 197, 190, 0.52);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+}
+
+.game-footer i {
+  padding: 0 5px;
+  color: var(--mint);
+  font-style: normal;
+}
+
+.game-footer b {
+  color: var(--mint);
+  font-size: 8px;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -47%);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .desktop-hint {
+    display: none;
+  }
+
+  .touch-hint {
+    display: inline;
+  }
+}
+
+@media (max-width: 600px) {
+  .game-header {
+    top: max(17px, env(safe-area-inset-top));
+    left: max(16px, env(safe-area-inset-left));
+    right: max(16px, env(safe-area-inset-right));
+    align-items: center;
+  }
+
+  .brand-lockup {
+    gap: 8px;
+  }
+
+  .brand-mark {
+    width: 31px;
+    height: 31px;
+    font-size: 11px;
+  }
+
+  .brand-name {
+    font-size: 11px;
+  }
+
+  .hud {
+    gap: 5px;
+  }
+
+  .hud-stat {
+    min-width: 54px;
+    gap: 3px;
+    padding: 6px 7px;
+  }
+
+  .hud-label {
+    font-size: 7px;
+  }
+
+  .hud-stat strong {
+    font-size: 12px;
+  }
+
+  .pause-button {
+    width: 34px;
+  }
+
+  .arena-caption {
+    top: 75px;
+    left: 17px;
+    right: 17px;
+    font-size: 7px;
+  }
+
+  .dialog {
+    width: min(390px, calc(100vw - 30px));
+    padding: 27px 23px 21px;
+  }
+
+  .dialog h1 {
+    margin-top: 17px;
+  }
+
+  .dialog-copy {
+    margin: 18px 0;
+    font-size: 13px;
+  }
+
+  .controls-card > div {
+    gap: 7px;
+    padding: 8px;
+  }
+
+  .control-icon {
+    font-size: 18px;
+  }
+
+  .controls-card small {
+    font-size: 8px;
+  }
+
+  .game-footer {
+    right: 17px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    left: 17px;
+    font-size: 7px;
+  }
+
+  .play-hint {
+    bottom: max(46px, calc(env(safe-area-inset-bottom) + 35px));
+    font-size: 9px;
+  }
+}
+
+@media (max-height: 620px) {
+  .dialog {
+    max-height: calc(100dvh - 100px);
+    overflow-y: auto;
+    padding-top: 20px;
+    padding-bottom: 18px;
+  }
+
+  .dialog h1 {
+    margin-top: 12px;
+    font-size: 48px;
+  }
+
+  .dialog-copy {
+    margin: 14px 0;
+  }
+
+  .controls-card > div {
+    min-height: 54px;
+  }
+
+  .dialog-footnote {
+    margin-top: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
